@@ -185,11 +185,13 @@ simulation"); the reference must then come from your own SPECFEM or DSM run.
 `ak135f_elastic_1d` is the problem the NESAP speed work started from in June 2026. Two DFDM3D branches hold the
 solver at both ends:
 
-- `baseline-2026-12`: the production solver of December 2026. Run it with
-  `scripts/run_benchmark.sh ak135f_elastic_1d`.
-- `baseline-2026-06`: the solver of 26 June 2026 (double precision, 1-D models only). It runs
-  `cases/ak135f_elastic_1d/dfdm/run_june2026.toml` (864,000 equal elements, 50 minutes of records), with the launch
-  line in that branch's README. Score its records with
+- `baseline-2026-12`: the production solver of December 2026, in single precision. Build it from a clone of that
+  branch with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=CC -DDFDM_REAL=float` and
+  `cmake --build build --target dfdm_elastic3d -j 32`, then run
+  `DFDM_EXE=<clone>/build/dfdm_elastic3d scripts/run_benchmark.sh ak135f_elastic_1d`.
+- `baseline-2026-06`: the solver of 26 June 2026 (double precision, 1-D models only). Build it the same way without
+  `-DDFDM_REAL=float`. It runs `cases/ak135f_elastic_1d/dfdm/run_june2026.toml` (864,000 equal elements, 50 minutes
+  of records), with the launch line in that branch's README. Score its records with
   `scripts/score_benchmark.py ak135f_elastic_1d --output <folder> --window 200 2950`.
 
 Measured on 4 Perlmutter CPU nodes (error = median misfit against NEX320 over 200-2950 s, low-passed at 25 mHz, %):
