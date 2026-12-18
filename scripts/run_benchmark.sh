@@ -3,9 +3,9 @@
 #
 #   scripts/run_benchmark.sh <case>        (inside a 4-node allocation)
 #
-# <case> is prem_1d, ak135f_1d or semucb_crust1_3d. The run goes to runs/<case>/: the run file with its paths
-# filled in (run.toml), DFDM's records (dfdm_output/), the solver log (dfdm.log), the cost (dfdm_cost.json) and,
-# after scoring, score.json and the figures.
+# <case> is prem_1d, ak135f_1d, ak135f_elastic_1d or semucb_crust1_3d. The run goes to runs/<case>/: the run file
+# with its paths filled in (run.toml), DFDM's records (dfdm_output/), the solver log (dfdm.log), the cost
+# (dfdm_cost.json) and, after scoring, score.json and the figures.
 #
 # Environment:
 #   DFDM_EXE    the solver (default build/dfdm/dfdm_elastic3d, made by scripts/build_dfdm.sh)
@@ -19,7 +19,7 @@ if [[ -n "${SLURM_SUBMIT_DIR:-}" && -f "$SLURM_SUBMIT_DIR/scripts/run_benchmark.
 else
   repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 fi
-case_name="${1:?usage: scripts/run_benchmark.sh <case>   (prem_1d, ak135f_1d, semucb_crust1_3d)}"
+case_name="${1:?usage: scripts/run_benchmark.sh <case>   (prem_1d, ak135f_1d, ak135f_elastic_1d, semucb_crust1_3d)}"
 case_dir="$repo/cases/$case_name"
 [[ -f "$case_dir/case.json" ]] || { echo "No case '$case_name' (expected $case_dir/case.json)." >&2; exit 2; }
 [[ -n "${SLURM_JOB_ID:-}" ]] || {

@@ -1,0 +1,20 @@
+{
+ "R": [
+  [
+   1.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   1.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "note": "identity: both run files place the earthquake at its true position"
+}

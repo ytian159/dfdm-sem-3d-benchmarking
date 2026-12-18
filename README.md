@@ -8,9 +8,10 @@ earthquake, compares its records with a reference solution, and prints DFDM's er
 |---|---|---|---|
 | `prem_1d` | PREM (1-D, anisotropic, attenuating) | exact answer (DSM normal-mode summation) | 3 min on 4 nodes |
 | `ak135f_1d` | AK135-F (1-D, attenuating) | exact answer (DSM) | 3 min on 4 nodes |
+| `ak135f_elastic_1d` | AK135-F (1-D, no attenuation) | SPECFEM with a fine mesh (NEX320) | 6 min on 4 nodes |
 | `semucb_crust1_3d` | SEMUCB-WM1 mantle with CRUST1.0 (3-D) | SPECFEM with a fine mesh (NEX192) | 6 min on 4 nodes |
 
-All three use an earthquake at 50 km depth under 6N 12E with an 80-s half duration and 80 minutes of records (18
+All four use an earthquake at 50 km depth under 6N 12E with an 80-s half duration and 80 minutes of records (18
 stations at 10 to 175 degrees for the 1-D cases, 90 stations on seven azimuths for the 3-D case). The SPECFEM records
 and the reference records ship with the repository, so only DFDM needs to run.
 
@@ -20,6 +21,7 @@ Results on Perlmutter (error = median misfit over the stations, %; lower is bett
 |---|---|---|---|---|
 | `prem_1d` | Z 2.04, R 3.02 | 0.159 node-hours | Z 3.20, R 2.91 | 0.190 node-hours |
 | `ak135f_1d` | Z 3.41, R 2.72 | 0.166 node-hours | Z 3.37, R 2.76 | 0.232 node-hours |
+| `ak135f_elastic_1d` | Z 4.92, R 5.77 | 0.392 node-hours | Z 4.15, R 2.78 | not measured on whole nodes |
 | `semucb_crust1_3d` | Z 2.72, R 3.43, T 3.03 | 0.361 node-hours | Z 3.32, R 3.57, T 4.31 | 0.530 node-hours |
 
 Z is the vertical component, R the horizontal component along the path from the earthquake, T the horizontal
@@ -177,6 +179,28 @@ cannot read it, so the 3-D case ships SPECFEM's records only.
 
 To run another earthquake or model, write a new run file with the DFDM3D planner (see the DFDM3D README, "Running a
 simulation"); the reference must then come from your own SPECFEM or DSM run.
+
+## The speed baselines
+
+`ak135f_elastic_1d` is the problem the NESAP speed work started from in June 2026. Two DFDM3D branches hold the
+solver at both ends:
+
+- `baseline-2026-12`: the production solver of December 2026. Run it with
+  `scripts/run_benchmark.sh ak135f_elastic_1d`.
+- `baseline-2026-06`: the solver of 26 June 2026 (double precision, 1-D models only). It runs
+  `cases/ak135f_elastic_1d/dfdm/run_june2026.toml` (864,000 equal elements, 50 minutes of records), with the launch
+  line in that branch's README. Score its records with
+  `scripts/score_benchmark.py ak135f_elastic_1d --output <folder> --window 200 2950`.
+
+Measured on 4 Perlmutter CPU nodes (error = median misfit against NEX320 over 200-2950 s, low-passed at 25 mHz, %):
+
+| | June 2026 | December 2026 |
+|---|---|---|
+| elements, time step | 864,000, 0.04 s | 66,560, 0.29 s |
+| precision | double | single |
+| time per step | 0.82 s | 0.020 s |
+| 80 minutes of records | 110 node-hours (from the time per step) | 0.39 node-hours |
+| error, Z and R | 3.53, 4.00 | 4.06, 3.95 |
 
 ## The published-paper benchmark
 

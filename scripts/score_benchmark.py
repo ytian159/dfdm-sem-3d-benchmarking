@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Score a DFDM run of a benchmark case against the case's reference, next to the shipped SPECFEM records.
 
-    python3 scripts/score_benchmark.py <case> [--output DIR] [--specfem-output DIR] [--no-figures]
+    python3 scripts/score_benchmark.py <case> [--output DIR] [--specfem-output DIR] [--window START END] [--no-figures]
 
-<case> is a folder name under cases/ (prem_1d, ak135f_1d, semucb_crust1_3d). DFDM's records are read from
+<case> is a folder name under cases/ (prem_1d, ak135f_1d, ak135f_elastic_1d, semucb_crust1_3d). DFDM's records are read from
 runs/<case>/dfdm_output (or --output). --specfem-output adds a SPECFEM run of your own (its OUTPUT_FILES folder)
 as one more row.
+--window START END scores that time window (s) instead of the case's, for records shorter than the case's
+(the 50-minute June 2026 run of ak135f_elastic_1d: --window 200 2950).
 
 Every record is turned into three components: vertical (Z), along the path from the earthquake (R) and across the
 path (T). All records are put on the same time axis (200-4750 s, 0.5 s), low-passed at 25 mHz (fourth-order
@@ -195,10 +197,14 @@ def main():
     ap.add_argument("--output", help="DFDM output folder (default runs/<case>/dfdm_output)")
     ap.add_argument("--specfem-output", help="OUTPUT_FILES of your own SPECFEM run, scored as one more row")
     ap.add_argument("--no-figures", action="store_true")
+    ap.add_argument("--window", nargs=2, type=float, metavar=("START", "END"),
+                    help="score this time window (s) instead of the case's")
     a = ap.parse_args()
 
     case_dir = os.path.join(REPO, "cases", a.case)
     case = json.load(open(os.path.join(case_dir, "case.json")))
+    if a.window:
+        case["scoring"]["window_s"] = list(a.window)
     run_dir = os.path.join(REPO, "runs", a.case)
     os.makedirs(run_dir, exist_ok=True)
     out_dir = a.output or os.path.join(run_dir, "dfdm_output")
